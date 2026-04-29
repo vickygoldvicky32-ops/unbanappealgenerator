@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Appeal System</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#00ff9f;
+  font-family:Consolas;
+}
+
+.container{
+  max-width:500px;
+  margin:auto;
+  padding:15px;
+}
+
+h2{text-align:center;}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  background:#111;
+  border:1px solid #00ff9f;
+  color:#00ff9f;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  background:#00ff9f;
+  color:black;
+  border:none;
+  font-weight:bold;
+}
+
+button:hover{background:#00cc7a;}
+
+#output{
+  border:1px solid #00ff9f;
+  padding:10px;
+  margin-top:10px;
+  white-space:pre-wrap;
+  min-height:140px;
+}
+
+.card{
+  border:1px solid #00ff9f;
+  padding:10px;
+  margin-top:10px;
+}
+
+.badge{color:red;font-weight:bold;}
+.section{margin-top:20px;border-top:1px solid #00ff9f;padding-top:10px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Appeal System ⚡</h2>
+
+<!-- SIGNUP -->
+<h3>Signup</h3>
+<input id="su_name" placeholder="Name">
+<input id="su_email" placeholder="Email">
+<input id="su_pass" type="password" placeholder="Password">
+<button onclick="signup()">Create Account</button>
+
+<hr>
+
+<!-- LOGIN -->
+<h3>User Login</h3>
+<input id="li_email" placeholder="Email">
+<input id="li_pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+
+<hr>
+
+<!-- APPEAL SECTION -->
+<div id="app" style="display:none;">
+
+<h3>Appeal Generator</h3>
+
+<input id="waName" placeholder="WhatsApp Username">
+<input id="number" placeholder="WhatsApp Number">
+<input id="email" placeholder="Email">
+<input id="device" placeholder="Device">
+<input id="date" type="date">
+
+<button onclick="generate()">Generate Appeal</button>
+
+<div id="output"></div>
+
+<button onclick="copyText()">Copy Appeal</button>
+<button onclick="sendMail()">Send Email</button>
+
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="section">
+<h3>Admin Login</h3>
+<input id="ad_email" placeholder="Admin Email">
+<input id="ad_pass" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login Admin</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" style="display:none;" class="section">
+
+<h3>Admin Panel</h3>
+
+<button onclick="loadUsers()">Load Users</button>
+
+<div id="users"></div>
+
+</div>
+
+</div>
+
+<script>
+
+// ================= USERS STORAGE =================
+function getUsers(){
+return JSON.parse(localStorage.getItem("users")||"[]");
+}
+
+function saveUsers(u){
+localStorage.setItem("users",JSON.stringify(u));
+}
+
+// ================= SIGNUP =================
+function signup(){
+let users=getUsers();
+
+users.push({
+id:Date.now(),
+name:su_name.value,
+email:su_email.value,
+password:su_pass.value,
+status:"active"
+});
+
+saveUsers(users);
+alert("Account created ✔");
+}
+
+// ================= LOGIN =================
+function login(){
+let users=getUsers();
+
+let found=users.find(u=>
+u.email===li_email.value &&
+u.password===li_pass.value &&
+u.status!=="suspended"
+);
+
+if(found){
+app.style.display="block";
+}else{
+alert("Invalid or suspended user");
+}
+}
+
+// ================= APPEAL GENERATOR (LONG + BETTER) =================
+function generate(){
+
+const intro=[
+"I am writing to formally request a detailed review of my WhatsApp account which was recently restricted.",
+"I respectfully submit this appeal regarding the suspension placed on my WhatsApp account.",
+"I am requesting a full reassessment of my WhatsApp account status following a recent restriction."
+];
+
+const body=[
+"I have always used WhatsApp in a responsible and compliant manner strictly for personal communication.",
+"My activity has always followed the platform’s guidelines and I have never engaged in harmful behavior.",
+"I strictly use the platform for normal communication and believe this action may be an error."
+];
+
+const review=[
+"If this action was triggered by an automated system, I kindly request a manual review of my account.",
+"If there has been any misunderstanding, I respectfully request clarification and reevaluation.",
+"If my account was flagged incorrectly, I would appreciate a full investigation."
+];
+
+const close=[
+"I would appreciate your assistance in restoring access to my account.",
+"Kindly review my account and reinstate access if no violation is found.",
+"Thank you for your time and support in resolving this matter."
+];
+
+const msg=
+`Hello WhatsApp Support,
+
+${random(intro)}
+
+${random(body)}
+
+${random(review)}
+
+${random(close)}
+
+Account Details:
+WhatsApp Username: ${waName.value}
+WhatsApp Number: ${number.value}
+Device Used: ${device.value}
+Ban Date: ${date.value}
+Email: ${email.value}
+
+I am willing to comply with any further instructions required.`;
+
+document.getElementById("output").innerText=msg;
+}
+
+// ================= RANDOM =================
+function random(a){
+return a[Math.floor(Math.random()*a.length)];
+}
+
+// ================= COPY =================
+function copyText(){
+navigator.clipboard.writeText(output.innerText);
+alert("Copied ✔");
+}
+
+// ================= EMAIL =================
+function sendMail(){
+window.location.href=
+"mailto:support@whatsapp.com?subject=Appeal&body="+
+encodeURIComponent(output.innerText);
+}
+
+// ================= ADMIN LOGIN =================
+const ADMIN_EMAIL="shyleboy@gmail.com";
+const ADMIN_PASS="toppy pinky";
+
+function adminLogin(){
+if(ad_email.value===ADMIN_EMAIL &&
+ad_pass.value===ADMIN_PASS){
+adminPanel.style.display="block";
+alert("Admin logged in ✔");
+}else{
+alert("Wrong admin credentials");
+}
+}
+
+// ================= ADMIN LOAD USERS =================
+function loadUsers(){
+let users=getUsers();
+let html="";
+
+users.forEach(u=>{
+html+=`
+<div class="card">
+<b>${u.name}</b><br>
+${u.email}<br>
+Status: <span class="${u.status==='suspended'?'badge':''}">
+${u.status}
+</span><br><br>
+
+<button onclick="del(${u.id})">Delete</button>
+<button onclick="suspend(${u.id})">Suspend</button>
+</div>
+`;
+});
+
+users.innerHTML=html;
+}
+
+// ================= DELETE USER =================
+function del(id){
+let users=getUsers().filter(u=>u.id!==id);
+saveUsers(users);
+loadUsers();
+}
+
+// ================= SUSPEND USER =================
+function suspend(id){
+let users=getUsers().map(u=>{
+if(u.id===id)u.status="suspended";
+return u;
+});
+saveUsers(users);
+loadUsers();
+}
+
+</script>
+
+</body>
+</html>
